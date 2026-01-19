@@ -14,7 +14,9 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { StyleSheet, View } from "react-native";
-import { CATEGORIES } from "@/data/dummy-data";
+// import { FavoritesContextProvider } from "@/store/context/favorites-context";
+import { Provider } from "react-redux";
+import store from "@/store/redux/store";
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -60,50 +62,51 @@ function RootLayoutNav() {
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <View style={styles.rootScreen}>
         <SafeAreaView style={styles.rootScreen}>
-          <Stack
-            initialRouteName="index"
-            screenOptions={{
-              contentStyle: {
-                backgroundColor: "#3f2f25",
-              },
-              headerShown: true,
-              headerBackButtonDisplayMode: "minimal",
-              headerBackTitle: "Back",
-              headerTintColor: "white",
-              headerStyle: { backgroundColor: "#351401" },
-              headerTitleAlign: "center",
-            }}
-          >
-            <Stack.Screen
-              name="index"
-              options={{
-                // headerTitle: "Home",
-                title: "Meals Categories",
+          <Provider store={store}>
+            <Stack
+              initialRouteName="(drawer)"
+              screenOptions={{
+                contentStyle: {
+                  backgroundColor: "#3f2f25",
+                },
+                headerShown: true,
+                headerBackButtonDisplayMode: "minimal",
+                headerBackTitle: "Back",
+                headerTintColor: "white",
+                headerStyle: { backgroundColor: "#351401" },
+                headerTitleAlign: "center",
               }}
-            />
-            <Stack.Screen
-              name="MealsOverview"
-              // options={({ route, navigation }) => {
-              //   const params = route.params as
-              //     | { categoryId?: string }
-              //     | undefined;
-              //   const catId = params?.categoryId;
-              //   return {
-              //     headerShown: true,
-              //     // headerTitle: "Meals Overview Category",
-              //     title:
-              //       CATEGORIES.find((category) => category.id === catId)
-              //         ?.title || "Meals Overview",
-              //   };
-              // }}
-            />
-            {/* <Stack.Screen name="(tabs)" options={{ headerShown: false }} /> */}
-            <Stack.Screen
-              name="MealDetails"
-              options={{ contentStyle: { backgroundColor: "white" } }}
-            />
-            <Stack.Screen name="modal" options={{ presentation: "modal" }} />
-          </Stack>
+            >
+              <Stack.Screen
+                name="(drawer)"
+                options={{
+                  headerShown: false,
+                  // title: "Meals Categories",
+                }}
+              />
+              <Stack.Screen
+                name="MealsOverview"
+                // options={({ route, navigation }) => {
+                //   const params = route.params as
+                //     | { categoryId?: string }
+                //     | undefined;
+                //   const catId = params?.categoryId;
+                //   return {
+                //     headerShown: true,
+                //     // headerTitle: "Meals Overview Category",
+                //     title:
+                //       CATEGORIES.find((category) => category.id === catId)
+                //         ?.title || "Meals Overview",
+                //   };
+                // }}
+              />
+              <Stack.Screen
+                name="MealDetails"
+                options={{ contentStyle: { backgroundColor: "white" } }}
+              />
+              <Stack.Screen name="modal" options={{ presentation: "modal" }} />
+            </Stack>
+          </Provider>
           {/*
           <Stack.Navigation>
             <Stack.Screen name="index" options={{ headerShown: false }} />

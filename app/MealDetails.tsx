@@ -12,26 +12,52 @@ import { useLocalSearchParams, useNavigation } from "expo-router";
 import { MEALS } from "@/data/dummy-data";
 import { useLayoutEffect } from "react";
 import IconButton from "@/components/IconButton";
+import { FavoritesContext } from "@/store/context/favorites-context";
+import { useAppDispatch, useAppSelector } from "@/store/redux/store";
+import { favoritesActions } from "@/store/redux/favoritesSlice";
 
 const MealDetailScreen = () => {
+  const dispatch = useAppDispatch();
   const { mealId } = useLocalSearchParams();
   const meal: Meal | undefined = MEALS.find((meal) => meal.id === mealId);
 
   const navigation = useNavigation();
+  const favMealsIds = useAppSelector((state) => state.favoritesMeals.ids);
+
+  const favButtonHandler = () => {
+    const isFavorite = favMealsIds.includes(mealId as string);
+    if (isFavorite) {
+      dispatch(favoritesActions.removeFavorite(mealId as string));
+      // Alert.alert("Favorites", "Removed successfully!");
+    } else {
+      dispatch(favoritesActions.addFavorite(mealId as string));
+      // Alert.alert("Favorites", "Added successfully!");
+    }
+  };
+
   useLayoutEffect(() => {
     navigation.setOptions({
       // title: meal ? meal.title : "Meal Details",
       headerRight: () => {
-        return (
+        const isFavorite = favMealsIds.includes(mealId as string);
+        return isFavorite ? (
           <IconButton
-            onPress={() => {
-              Alert.alert("I love this meal!");
-            }}
+            icon="heart"
+            color="white"
+            size={24}
+            onPress={favButtonHandler}
+          />
+        ) : (
+          <IconButton
+            icon="heart-outline"
+            color="white"
+            size={24}
+            onPress={favButtonHandler}
           />
         );
       },
     });
-  }, [navigation]);
+  }, [navigation, favMealsIds, mealId]);
 
   if (!meal) {
     return (
