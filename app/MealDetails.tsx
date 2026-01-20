@@ -10,16 +10,23 @@ import {
 import Meal from "@/models/meal";
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { MEALS } from "@/data/dummy-data";
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import IconButton from "@/components/IconButton";
 import { FavoritesContext } from "@/store/context/favorites-context";
 import { useAppDispatch, useAppSelector } from "@/store/redux/store";
 import { favoritesActions } from "@/store/redux/favoritesSlice";
+import { storeMeal } from "@/utils/http";
+import { mealsSelectors } from "@/store/redux/mealsSlice";
 
 const MealDetailScreen = () => {
   const dispatch = useAppDispatch();
   const { mealId } = useLocalSearchParams();
-  const meal: Meal | undefined = MEALS.find((meal) => meal.id === mealId);
+  const meals = useAppSelector(mealsSelectors.selectMeals);
+
+  const meal = useMemo(
+    () => meals.find((meal) => meal.id === mealId),
+    [mealId, meals],
+  );
 
   const navigation = useNavigation();
   const favMealsIds = useAppSelector((state) => state.favoritesMeals.ids);
@@ -35,18 +42,36 @@ const MealDetailScreen = () => {
     }
   };
 
+  const storeMealHandler = () => {
+    storeMeal(meal as Meal)
+      .then(() => {
+        Alert.alert("Store Meal", "Meal stored successfully!");
+      })
+      .catch(() => {
+        Alert.alert("Store Meal", "Failed to store the meal.");
+      });
+  };
+
   useLayoutEffect(() => {
     navigation.setOptions({
       // title: meal ? meal.title : "Meal Details",
       headerRight: () => {
         const isFavorite = favMealsIds.includes(mealId as string);
         return isFavorite ? (
-          <IconButton
-            icon="heart"
-            color="white"
-            size={24}
-            onPress={favButtonHandler}
-          />
+          <>
+            <IconButton
+              icon="heart"
+              color="white"
+              size={24}
+              onPress={favButtonHandler}
+            />
+            <IconButton
+              icon="star-outline"
+              color="white"
+              size={24}
+              onPress={storeMealHandler}
+            />
+          </>
         ) : (
           <IconButton
             icon="heart-outline"
